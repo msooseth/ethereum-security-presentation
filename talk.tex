@@ -1,0 +1,348 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetheme{devcon}
+\usetikzlibrary{positioning,arrows.meta}
+
+\title{Bringing the Learnings of Safety Literature to Ethereum}
+\subtitle{DeFi Security Summit, Devcon Mumbai, 4 November 2026}
+\author{Mate Soos}
+\institute{Argot Collective}
+\date{}
+\newcommand{\titlecredit}{Based on ideas and inspired by Mario Platt, Sidney Dekker, Erik Hollnagel, Nancy Leveson, and others}
+
+\begin{document}
+
+\titleframe
+
+\begin{frame}{Have you ever\ldots}
+  \begin{itemize}
+    \setlength{\itemsep}{1em}
+    \item Been in a place with a hundred rules, but nobody who knows them or follows them?
+    \item Tried doing the “right thing” while signing a transaction, and realized it’s not only arcane, but essentially impossible?
+    \item Seen the difference between \textbf{work as imagined} and \textbf{work as performed}, so the transaction can actually be signed, and work can continue?
+  \end{itemize}
+\end{frame}
+
+\splitframe{left}{teal}{\extrabold\Large Other industries have been here}{%
+  \begin{itemize}
+    \setlength{\itemsep}{0.7em}
+    \item 1978: Barry Turner’s \emph{Man-made Disasters} starts a new way of looking at accidents
+    \item Aviation, mining, oil \& gas stop blaming the operator and redesign the system
+    \item Deaths drop by 90\%+
+    \item Safety II, the newest step in that line, is starting to be applied to healthcare and cybersecurity
+  \end{itemize}}
+
+\begin{frame}{US coal mining: 37$\times$ fewer deaths per miner}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=132mm, height=60mm,
+        ymode=log, xmin=1900, xmax=2025, ymin=0.08, ymax=8,
+        xtick={1900,1925,1950,1975,2000,2025},
+        xticklabel style={/pgf/number format/1000 sep=},
+        ytick={0.1,0.3,1,3},
+        yticklabels={0.1,0.3,1,3},
+        ylabel={deaths per 1,000 miners},
+        tick label style={font=\scriptsize}, label style={font=\scriptsize},
+        axis lines=left, axis line style={dcink}, tick style={dcink},
+        ymajorgrids, grid style={dcink!15}]
+      \addplot[dcteal, very thick, no markers] table[x=year, y=per1000] {coal-fatalities.dat};
+    \end{axis}
+  \end{tikzpicture}
+  \source{US Mine Safety and Health Administration: \href{https://www.msha.gov/coal-fatalities}{Coal fatalities for 1900 through 2025}}
+\end{frame}
+
+\begin{frame}{Security is not quite safety}
+  \small
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    In safety, nobody is maliciously trying to fill your mine with methane and ignite it.
+
+    \medskip
+    But there are:
+    \begin{itemize}
+      \item Miners who got tired of the methane warnings \& turned them off
+      \item Production targets impossible to achieve safely
+      \item Experienced miners leaving due to safety concerns
+    \end{itemize}
+    \column{0.48\textwidth}
+    Thousands died in safety accidents. People spent hundreds of man-years figuring out why.
+
+    \medskip
+    Few good, open reports exist of our own failures.
+
+    \medskip
+    \textbf{There is enough overlap to learn from.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{“They should have checked”}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    Ethereum still often treats failures the way aviation did until the 1980s: as the fault of careless humans.
+    \begin{itemize}
+      \item We go \textbf{down and in}, not \textbf{up and out}
+      \item We seek the broken component: a line of code, a wrong click, a bad signature
+      \item Something really bad happened, so something really big must have been broken
+    \end{itemize}
+    \column{0.44\textwidth}
+    But\ldots
+    \begin{itemize}
+      \item What if nothing was broken?
+      \item What if things operated normally?
+      \item What if the attacker just triggered latent failures in our systems?
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Safety is controlled from the top, informed from the bottom}
+  \centering
+  \begin{tikzpicture}[
+      lvl/.style={draw=dcink,fill=white,rounded corners,font=\scriptsize\bfseries,minimum width=46mm,minimum height=6mm},
+      lbl/.style={font=\scriptsize},
+      >={Stealth}, node distance=4mm]
+    \node[lvl,fill=dcnavy!15] (gov) {Government};
+    \node[lvl,below=of gov] (reg) {Regulators, associations};
+    \node[lvl,below=of reg] (com) {Company};
+    \node[lvl,below=of com] (man) {Management};
+    \node[lvl,below=of man] (sta) {Staff};
+    \node[lvl,below=of sta,fill=dcorange!25] (wrk) {Work};
+    \foreach \a/\b/\down/\up in {gov/reg/Laws/{Safety reviews, accident analyses},
+        reg/com/Regulations/Incident reports,
+        com/man/Company policy/Operations reviews,
+        man/sta/Plans/{Logs, work reports},
+        sta/wrk/Action/{Observations, data}} {
+      \draw[->,thick,dcnavy] ([xshift=-12mm]\a.south) -- ([xshift=-12mm]\b.north)
+        node[lbl,midway,left=13mm,anchor=east] {\down};
+      \draw[<-,thick,dcteal] ([xshift=12mm]\a.south) -- ([xshift=12mm]\b.north)
+        node[lbl,midway,right=13mm,anchor=west] {\up};
+    }
+  \end{tikzpicture}
+  \source{After Rasmussen: Risk management in a dynamic society: a modelling problem, Safety Science 27(2--3), 1997}
+\end{frame}
+
+\begin{frame}{Why did the bridge collapse?}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Ask a\ldots} & \textbf{and you hear\ldots} \\
+    \midrule
+    Structural engineer & A weld cracked under load \\
+    Maintenance manager & Inspections were deferred to save money \\
+    Lawyer & The contractor deviated from the specification \\
+    Economist & The lowest bid won the tender \\
+    Sociologist & Warning signs had become normal \\
+    Politician & The previous government cut the budget \\
+    \bottomrule
+  \end{tabular}
+
+  \bigskip
+  \textbf{In Ethereum, we almost always only get the engineering answer.}
+\end{frame}
+
+\begin{frame}{Zeebrugge, 1987: a ferry sails with its bow doors open}
+  \centering
+  \begin{tikzpicture}[x=1mm,y=0.8mm,
+      f/.style={draw=dcink,fill=white,rounded corners=1pt,font=\tiny,align=center,text width=21mm,inner sep=1pt,minimum height=6mm},
+      lv/.style={font=\tiny\bfseries,anchor=west,text width=13mm,align=left},
+      a/.style={->,>={Stealth[length=1.6mm]},dcnavy,semithick}]
+    \foreach \y in {58,30,2} \fill[dcteal!8] (-1,\y-7) rectangle (133,\y+7);
+    \foreach \y/\n in {58/Regulator,44/Company,30/Operations,16/Crew,2/Ship}
+      \node[lv] at (-1,\y) {\n};
+
+    \node[f] (deck)   at (74.5,58) {Ro-Ro design accepted: open car deck, no subdivision};
+    \node[f] (m1188)  at (121,58) {Good ship management:\\only a recommendation};
+
+    \node[f] (lights) at (59,44) {Bridge door lights refused: “don’t we already pay someone!”};
+    \node[f] (pride)  at (90,44) {Sister ship sailed with doors open, 1983};
+    \node[f] (board)  at (121,44) {Board: safety not seen as its job};
+
+    \node[f] (early)  at (28,30) {“Sailing late out of Zeebrugge isn’t on”};
+    \node[f] (calais) at (59,30) {Zeebrugge run organised like the Calais run};
+    \node[f] (order)  at (90,30) {Standing order: no report means ready for sea};
+
+    \node[f] (chief)  at (28,16) {Chief officer leaves early for the bridge};
+    \node[f] (bosun)  at (59,16) {Assistant bosun asleep in his cabin};
+    \node[f] (master) at (90,16) {Master assumes the doors are shut};
+
+    \node[f,fill=dcorange!25] (open)  at (43.5,2) {Sails with bow doors open};
+    \node[f,fill=dcorange!25] (flood) at (74.5,2) {Sea floods the car deck, trimmed bow down for the ramp};
+    \node[f,fill=dcpink!35]   (cap)   at (105.5,2) {Capsizes within minutes};
+
+    \draw[a] (m1188) -- (board);
+    \draw[a] (board) -- (order);
+    \draw[a] (pride) -- (lights);
+    \draw[a] (lights) -- (master);
+    \draw[a] (early) -- (chief);
+    \draw[a] (calais) -- (chief);
+    \draw[a] (order) -- (master);
+    \draw[a] (chief) -- (open);
+    \draw[a] (bosun) -- (open);
+    \draw[a] (master) -- (open);
+    \draw[a] (deck) -- (flood);
+    \draw[a] (open) -- (flood);
+    \draw[a] (flood) -- (cap);
+  \end{tikzpicture}
+  \source{AcciMap after Rasmussen (1997), built from the \href{https://assets.publishing.service.gov.uk/media/54c1704ce5274a15b6000025/FormalInvestigation_HeraldofFreeEnterprise-MSA1894.pdf}{Sheen inquiry report (1987)}}
+\end{frame}
+
+\begin{frame}{Work as imagined vs work as performed}
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw=dcink,fill=white,rounded corners,align=center,font=\scriptsize,minimum width=33mm,minimum height=11mm},
+      lbl/.style={font=\scriptsize,align=center},
+      wai/.style={fill=dcteal!25}, wap/.style={fill=dcorange!25},
+      >={Stealth}]
+    \node[box,wai] (plan) at (-4.35,1.9) {\textbf{Plan}\\“verify it on the device”};
+    \node[box,wai] (fluency) at (4.35,1.9) {\textbf{Fluency}\\“our signing process\\works fine”};
+    \node[box,wap] (bind) at (0,0.25) {\textbf{Double bind}\\verify it vs ship it today};
+    \node[box,wap] (role) at (-4.35,-1.7) {\textbf{Role retreat}\\“I only sign what I’m told”};
+    \node[box,wap] (covert) at (4.35,-1.7) {\textbf{Shadow work}\\“we match the first\\and last four characters”\\checklist: “verified on device” \checkmark};
+    \node[box,wai] (disc) at (0,1.9) {\textbf{Discounting}\\“the process says verify,\\so we’re covered”};
+    \node[lbl] at (0,-1.3) {\textbf{The gap stays hidden,}\\\textbf{until an attacker finds it}};
+    \draw[->] (plan) -- (disc);
+    \draw[dashed] (disc) -- (fluency);
+    \draw[->] (plan) -- (bind);
+    \draw[->] (plan) -- (role);
+    \draw[dashed] (bind) -- (fluency);
+    \draw[dashed] (fluency) -- (covert);
+    \draw[dashed] (bind) to[bend right=25] (role);
+    \draw[dashed] (bind) to[bend left=25] (covert);
+    \draw[dashed] (role) to[bend right=15] (covert);
+    \draw[->] (-5.9,-3.05) -- (-5.2,-3.05) node[lbl,right] {created by the plan};
+    \draw[dashed] (-2.1,-3.05) -- (-1.4,-3.05) node[lbl,right] {reinforce each other};
+    \draw[draw=dcink,fill=dcteal!25] (2.0,-3.2) rectangle (2.3,-2.9);
+    \node[lbl,anchor=west] at (2.35,-3.05) {imagined};
+    \draw[draw=dcink,fill=dcorange!25] (3.9,-3.2) rectangle (4.2,-2.9);
+    \node[lbl,anchor=west] at (4.25,-3.05) {performed};
+  \end{tikzpicture}
+  \source{Adapted to signing from Provan et al: Safety II professionals: How resilience engineering can transform safety practice (2020)}
+\end{frame}
+
+\statementframe{pink}{%
+  {\small If security means “no adverse events”, here’s a radical way of achieving it:\par}
+  \medskip
+  {\extrabold\LARGE Never sign anything.\par}
+  \medskip
+  Funds are safe.\par
+  \medskip
+  {\small Thank you for your time.\par}}
+
+\statementframe{teal}{%
+  {\small Clearly, security $\neq$ no adverse events. Let’s redefine it:\par}
+  \medskip
+  {\extrabold\LARGE Everything goes right, all the time.\par}
+  \medskip
+  {\small We get things done on Ethereum, safely, all the time.\par}}
+
+\begin{frame}{Safety I vs Safety II}
+  \centering
+  \renewcommand{\arraystretch}{1.7}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Safety I} & \textbf{Safety II} \\
+    \midrule
+    Safety defined by absence & Safety defined by presence \\
+    Learn from errors & Learn from successes \\
+    Understanding what goes wrong & Understanding what goes right \\
+    Reactive & Proactive \\
+    Avoidance of errors & Enforce successful behaviours \\
+    \bottomrule
+  \end{tabular}
+  \source{Hollnagel: A Tale of Two Safeties (2013) \href{https://www.academia.edu/75850228/A_Tale_of_Two_Safeties}{[link]}}
+\end{frame}
+
+\begin{frame}{Negative vs positive slack}
+  \small
+  A signer pauses on an odd parameter change, asks in the group, and the transaction is rejected. Nothing is lost.
+
+  \medskip
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+    What most would concentrate on:
+    \begin{itemize}
+      \item Why did the bad proposal get this far?
+      \item Why was there no automated check?
+      \item Often: nothing. No loss, no report.
+    \end{itemize}
+    \column{0.5\textwidth}
+    What we tend to forget:
+    \begin{itemize}
+      \item The signer noticed. How? What else have they noticed?
+      \item They felt able to stop the work. Can everyone?
+      \item The on-call path worked. Where else can we use it?
+    \end{itemize}
+  \end{columns}
+
+  \bigskip
+  \centering\textbf{People are not a source of error to control, but a source of ingenuity.}
+\end{frame}
+
+\begin{frame}{Safety Currently vs Safety Differently}
+  \centering
+  \renewcommand{\arraystretch}{1.7}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Safety Currently} & \textbf{Safety Differently} \\
+    \midrule
+    People are a problem to control & People are the solution \\
+    Tell people what to do & Ask people what they need \\
+    Count success by absence of negative & Count positive capacities \\
+    \bottomrule
+  \end{tabular}
+  \source{Dekker’s talk at DevOps Summit \href{https://www.youtube.com/watch?v=pmZ6wtOmTZU}{[link]}}
+\end{frame}
+
+\begin{frame}[fragile]{A technical fix: clear signing}
+  Stop asking people to do the impossible.
+
+  \smallskip
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    Blind signing:
+
+    \smallskip
+\begin{semiverbatim}\scriptsize
+0xa9059cbb
+000000000000000000000000d8da6bf2
+6964af9d7eed9e03e53415d37aa96045
+00000000000000000000000000000000
+000000000000000000000000000f4240
+\end{semiverbatim}
+    \column{0.38\textwidth}
+    Clear signing:
+
+    \smallskip
+    \begin{tabular}{ll}
+      \multicolumn{2}{l}{\textbf{Send}} \\
+      Amount & 1 USDT \\
+      To & vitalik.eth \\
+    \end{tabular}
+  \end{columns}
+  \vspace{5mm}
+  \small Live since May 2026: ERC-7730 descriptors, a neutral registry, and attestations from auditors.
+  \source{Sourcify blog: \href{https://docs.sourcify.dev/blog/intro-to-erc7730/}{Introduction to ERC-7730}, \href{https://docs.sourcify.dev/blog/clear-signing-launch/}{clear signing launch}}
+\end{frame}
+
+\splitframe{left}{navy}{{\extrabold\Large Any questions?\par}
+  \bigskip
+  {\footnotesize Email: mate.soos@argot.org\par
+  GitHub: @msooseth\par}}{%
+  \scriptsize
+  Where to start:
+  \begin{itemize}
+    \item Barry A. Turner: Man-made Disasters (1978)
+    \item Sidney Dekker: The Field Guide to Understanding ‘Human Error’ (2014)
+    \item Hollnagel: A Tale of Two Safeties (2013)
+    \item Provan, Woods, Dekker, Rae: Safety II professionals (2020) \href{https://www.sciencedirect.com/science/article/pii/S0951832018309864}{[link]}
+    \item Mario Platt: \url{https://www.securitydifferently.com/}
+    \item Clear signing: \url{https://clearsigning.org}
+  \end{itemize}}
+
+\end{document}

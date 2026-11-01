@@ -1,0 +1,27 @@
+# Bringing the Learnings of Safety Literature to Ethereum
+
+Abstract
+
+Since the book Man-made Disasters kicked off a new and exciting way of looking at safety accidents in 1978, the way safety is approached has radically transformed the aviation, mining, and healthcare industries, making them radically safer. The resulting approach, centering the problem away from blaming the humans, called Safety II, is currently being applied to cybersecurity at large. This talk's aim is to bring this approach to security and safety to the Ethereum ecosystem.
+
+Description
+
+Have you ever been in a place with a hundred rules, but nobody who knows them or follows them? Have you ever tried doing the "right thing" while signing a transaction, and realizing that it's not only arcane, but essentially impossible? Have you seen the difference with your own eyes between work as imagined and work as performed, so the transaction can actually be signed, and work can continue?
+
+The above, and much else, has led to many tragedies over the years in safety-critical systems. Safety professionals have worked hard to understand and find ways to mitigate them by taking a human-centric approach. Seeing the human as not a source of error to be controlled, but a source of ingenuity that brings so-called positive slack, much more safe systems can be engineered. The resultant approach is already being applied to cybersecurity. This talk aims to bring this wealth of knowledge and know-how, and apply it to the Ethereum ecosystem, so we can be more secure while using it.
+
+# how does it relate to open source, privacy and security
+This session will help everyone who uses the system to be able to use it more securely, in a more privacy-conscious way, and hopefully push everyone in the field to ask for, and build, systems and apps that are easier to use in a way that's safe, private, and secure.
+
+With a more approachable, more default-safe system, more people will  be able to use Ethereum to do their everyday tasks, contributing to Ethereum being more widely adopted.
+
+
+# bio
+
+Mate Soos works at the intersection of industry and academia. He received his PhD from INP Grenoble in 2009 and has worked in IT security and privacy since. In the Ethereum ecosystem since 2022, he spent 3 years at the Ethereum Foundation and now works at the Argot Collective on fuzzing the Solidity compiler and symbolic execution of smart contracts. He also spends time most years at the University of Toronto and the National University of Singapore, researching SAT solving and model counting.
+
+# How does your session relate to censorship resistance, open source, privacy, or security? Specify which of these apply and in what sense.
+
+This session relates to security directly, and indirectly to privacy and censorship-resistance. Ethereum still often treats security failures the way aviation treated crashes until the 1980s: as the fault of a careless humans. That framing leads to a relatively poor understanding of the underlying issues. This talk aims to help amend this approach, to help us overcome our common security problems.
+
+Censorship resistance and privacy follow from the above: when self-custody or privacy tooling is too error-prone to survive an ordinary bad day, people rationally retreat to custodians -- where unfortunately censorship and surveillance lives and thrives. Usable safety is a precondition for a censorship-free, privacy-preserving system, and the practices I draw on are ones open source projects are unusually well placed to adopt.

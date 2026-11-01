@@ -1,0 +1,75 @@
+% Devcon 8 India theme, from the parchment family of template.pptx. Needs XeLaTeX or LuaLaTeX.
+\RequirePackage{fontspec}
+\RequirePackage{tikz}
+\usetikzlibrary{fadings}
+
+\usefonttheme{professionalfonts}
+\setsansfont{Poppins}[Ligatures=TeX,Path=fonts/,Extension=.ttf,UprightFont=*-Regular,ItalicFont=*-Italic,BoldFont=*-Bold,BoldItalicFont=*-BoldItalic]
+\newfontfamily\extrabold{Poppins-ExtraBold}[Ligatures=TeX,Path=fonts/,Extension=.ttf]
+
+\definecolor{dcink}{HTML}{36364C}
+\definecolor{dcnavy}{HTML}{06038D}
+\definecolor{dcteal}{HTML}{00BB9C}
+\definecolor{dcorange}{HTML}{FE7B1B}
+\definecolor{dcpink}{HTML}{FF519B}
+
+\setbeamercolor{normal text}{fg=dcink}
+\setbeamercolor{structure}{fg=dcink}
+\setbeamercolor{frametitle}{fg=dcink}
+\setbeamerfont{frametitle}{size=\large,family=\extrabold}
+\hypersetup{colorlinks=true,urlcolor=dcnavy,linkcolor=.}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{\vskip8mm\centering\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}
+\setbeamertemplate{footline}{\vbox to 9mm{}}
+% The parchment border takes about 10mm on each side.
+\setbeamersize{text margin left=13mm,text margin right=13mm}
+\setbeamertemplate{background canvas}{\includegraphics[width=\paperwidth,height=\paperheight]{template/bg-paper.jpg}}
+
+\colorlet{dcnum}{dcink}
+\setbeamertemplate{background}{%
+  \ifnum\insertframenumber>1
+    \begin{tikzpicture}[x=1mm,y=1mm,remember picture,overlay]
+      \node[anchor=south east,inner sep=0,text=dcnum,font=\fontsize{6}{7}\selectfont] at ([xshift=-13mm,yshift=11mm]current page.south east) {\insertframenumber/\inserttotalframenumber};
+    \end{tikzpicture}%
+  \fi}
+
+\newcommand{\dcfull}[1]{\node[inner sep=0,anchor=south west] at (0,0) {\includegraphics[width=160mm,height=90mm]{#1}};}
+\newcommand{\source}[1]{\vfill{\tiny #1\par}}
+
+\newcommand{\titleframe}{{%
+  \setbeamertemplate{background canvas}{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \dcfull{template/bg-title.jpg}
+      \node[inner sep=0,anchor=south west] at (0,0) {\includegraphics[width=160mm]{template/title-front.png}};
+      \fill[white,opacity=0.7,path fading=south] (0,16) rectangle (160,90);
+      \node[inner sep=0] at (80,71) {\includegraphics[width=69mm]{template/logo.png}};
+      \node[align=center,text width=132mm,text=dcnavy,font=\extrabold\large] at (80,47) {\inserttitle};
+      \node[align=center,text width=132mm,text=dcnavy,font=\bfseries\scriptsize] at (80,37.5) {\insertsubtitle};
+      \node[align=center,text=white,font=\bfseries\small] at (80,14.5) {\insertauthor};
+      \node[align=center,text=white,font=\scriptsize] at (80,10.5) {\insertinstitute};
+      \node[align=center,text=white,font=\fontsize{5.5}{7}\selectfont,fill=black,fill opacity=0.4,text opacity=1,rounded corners=1mm] at (80,6.5) {\titlecredit};
+    \end{tikzpicture}}%
+  \begin{frame}[plain]\end{frame}}}
+
+% {teal|orange|navy|pink}{body}
+\newcommand{\statementframe}[2]{{%
+  \setbeamertemplate{background canvas}{\includegraphics[width=\paperwidth,height=\paperheight]{template/bg-#1.jpg}}%
+  \setbeamercolor{normal text}{fg=white}\colorlet{dcnum}{white}%
+  \begin{frame}[plain]\usebeamercolor[fg]{normal text}\centering\vspace{12mm}#2\end{frame}}}
+
+% {left|right}{teal|orange|navy|pink}{panel statement}{body}
+\newcommand{\splitframe}[4]{{%
+  \def\dcside{#1}\def\dcleft{left}%
+  \ifx\dcside\dcleft\def\dcpanelx{0}\def\dcnodex{40}\def\dcalign{flush right}\else\def\dcpanelx{80}\def\dcnodex{120}\def\dcalign{flush left}\fi
+  \setbeamertemplate{background canvas}{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \dcfull{template/bg-paper.jpg}
+      \node[inner sep=0,anchor=south west] at (\dcpanelx,0) {\includegraphics[width=80mm,height=90mm]{template/panel-#2.jpg}};
+      \node[align=\dcalign,text width=60mm,text=white] at (\dcnodex,45) {#3};
+    \end{tikzpicture}}%
+  \begin{frame}[plain,c]
+    \ifx\dcside\dcleft\hfill\fi
+    \begin{minipage}{62mm}\small\raggedright#4\end{minipage}
+  \end{frame}}}
